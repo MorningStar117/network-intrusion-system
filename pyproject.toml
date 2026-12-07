@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wifi-defender"
+version = "0.9.1"
+description = "Windows Wi-Fi network security monitoring and device access management"
+requires-python = ">=3.11"
+dependencies = [
+    "PyQt6>=6.5",
+    "scapy>=2.5",
+    "scikit-learn>=1.3",
+    "numpy>=1.24",
+    "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-qt>=4.4", "ruff>=0.4", "mypy>=1.10"]
+
+[project.scripts]
+wifi-defender = "wifi_defender.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+wifi_defender = ["storage/migrations/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["gui: needs a Qt platform (run with QT_QPA_PLATFORM=offscreen)"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+extend-exclude = ["legacy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["UP042"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src"]
+exclude = ["legacy"]
+[[tool.mypy.overrides]]
+module = ["PyQt6.*", "scapy.*", "sklearn.*", "joblib.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["wifi_defender.ui.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false
+disable_error_code = ["union-attr", "attr-defined", "arg-type", "no-untyped-def", "misc", "assignment", "return-value",
+                      "func-returns-value", "call-arg", "type-arg", "unused-ignore", "no-untyped-call"]
